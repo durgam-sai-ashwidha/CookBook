@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CookBook</title>
+
+    <style>
+        body{
+            font-family: 'Courier New', Courier;
+            max-width: 600px;
+            margin: 40px auto;
+            padding: 0 20px;
+            background-color: black;
+            color: aqua;
+        }
+
+        h1{
+            text-align:center;
+            color: aquamarine;
+            margin-bottom: 30px;
+        }
+
+        .subtitle{
+            text-align: center;
+            color: aqua;
+            margin-bottom: 30px;
+        }
+
+        textarea{
+            width: 100%;
+            padding: 12px;
+            font-size: 18px;
+            border: 2px solid #2babd9;
+            border-radius: 8px;
+            box-sizing: border-box;
+            resize:vertical;
+        }
+
+        button{
+            display: block;
+            width:100%;
+            margin-top: 12px;
+            padding:12px;
+            font-size: 16px;
+            background-color: rgb(172, 247, 235);
+            color:rgb(9, 27, 28);
+            border: none;
+            border-radius: 8px;
+            cursor:pointer;
+        }
+
+        button:disabled{
+            background-color: #ccc;
+            cursor:not-allowed;
+        }
+
+        #result{
+            margin-top: 30px;
+            white-space: pre-wrap;
+            line-height: 1.5;
+            color: aqua;
+        }
+
+        .error{
+            color :#b00020;
+            font-weight: bold;
+        }
+
+    </style>
+</head>
+<body>
+    <h1>CookBook</h1>
+    <p class="subtitle">Tell me what you've got. I'll tell you what to cook.</p>
+
+    <textarea
+    id="ingredientsInput"
+    rows="3"
+    placeholder="e.g. eggs,onion,leftover rice, garlic"
+    ></textarea>
+
+    <button id="submitBtn" onclick="getRecipes()">
+            Get Recipes
+    </button>
+
+    <div id="result"></div>
+
+    <script>
+        const BACKEND_URL="http://127.0.0.1:8000/generate-recipes" 
+
+        async function getRecipes(){
+            const input=document.getElementById("ingredientsInput");
+            const button = document.getElementById("submitBtn");
+            const resultDiv=document.getElementById("result");
+
+            const ingredients=input.value.trim();
+
+            if(!ingredients){
+                resultDiv.innerHTML='<p class="error">Type at least one ingredient first!!!</p>';
+                return;
+            }
+
+            button.disabled=true;
+            button.textContent="Cooking up ideas...";
+            resultDiv.innerHTML="";
+
+            try{
+                const response=await fetch(BACKEND_URL,{
+                    method:"POST",
+                    headers:{
+                        "Content-Type": "application/json",
+                    },
+
+                    body:JSON.stringify({ingredients: ingredients}),
+
+                });
+
+                if(!response.ok){
+                    const errorData=await response.json();
+                    throw new Error(errorData.detail || "something went wrong!!!")
+                }
+                const data = await response.json();
+                resultDiv.textContent=data.recipes;
+
+            }
+            catch (error){
+                resultDiv.innerHTML = `<p class="error">Error: ${error.message}</p>`;
+            }
+            finally{
+                button.disabled= false;
+                button.textContent="Get Recipes"
+            }
+        }
+    </script>
+</body>
+</html>

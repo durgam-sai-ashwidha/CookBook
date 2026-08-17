@@ -1,0 +1,10 @@
+# Never upload your secret API key
+.env
+
+# Never upload the virtual environment - it's huge and
+# gets recreated on any machine with requirements.txt
+venv/
+
+# Python's auto-generated cache files - not needed
+__pycache__/
+*.pyc
